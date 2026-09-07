@@ -10,6 +10,8 @@ import blockchain
 import search as search_mod
 from face_id import find_best
 
+import utils.transport
+import utils.session
 load_dotenv()
 
 st.set_page_config(page_title="Face -> Web -> Chain Verify", layout="wide")
@@ -97,5 +99,8 @@ if "post" in st.session_state:
         cur["text"] = snippet
         cur_fp = blockchain.fingerprint(cur)
         ok = blockchain.verify(cur_fp, st.session_state["att"]["tx_hash"])
-        st.success(f"MATCH block #{st.session_state['att']['block']}") if ok else st.error("FAIL: TAMPER DETECTED")
+        if ok:
+            st.success(f"MATCH block #{st.session_state['att']['block']}")
+        else:
+            st.error("FAIL: TAMPER DETECTED")
         st.code(json.dumps({"expected_fp": st.session_state["fp"], "recomputed_fp": cur_fp}, indent=2))
